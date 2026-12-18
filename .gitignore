@@ -1,4 +1,8 @@
-/target
+# Build tree stays out, except the production binary used every morning.
+/target/*
+!/target/release/
+/target/release/*
+!/target/release/sarkhati-fire-engine-12
 **/*.rs.bk
 __pycache__/
 *.pyc
