@@ -1,0 +1,8 @@
+2026-09-27: under the 429 wall (no http_429); noise transport=0 saturated=0 missed=10; winner after last-13021 by 2108ms (gate in between); best rank=0.
+2026-09-28: under the 429 wall (no http_429); noise transport=11 saturated=0 missed=238; winner after last-13021 by 4ms (gate in between); best rank=549.
+2026-09-29: under the 429 wall (no http_429); noise transport=25 saturated=0 missed=48; winner after last-13021 by 0ms (gate in between).
+2026-09-30: under the 429 wall (no http_429); transport errors significant; winner after last-13021 by 0ms (gate in between); best rank=156.
+2026-10-03: under the 429 wall (no http_429); transport errors significant; winner after last-13021 by 1ms (gate in between); best rank=0.
+2026-10-04: hit 429 wall (58 http_429); transport errors significant; winner after last-13021 by 1ms (gate in between); best rank=0.
+2026-10-05: under the 429 wall (no http_429); transport errors significant; winner after last-13021 by 1ms (gate in between); best rank=0.
+2026-10-06: hit 429 wall (87 http_429); noise transport=0 saturated=193 missed=0; winner after last-13021 by 1ms (gate in between); best rank=0.

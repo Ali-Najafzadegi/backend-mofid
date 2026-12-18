@@ -1,0 +1,25 @@
+# Ephemeral smoke config — qty=1; safe create+delete only. Do not use for batchCreate.
+host = "https://api-mts.orbis.easytrader.ir"
+mode = "sequential"
+dry_run = true
+report_dir = "reports/draft-fire"
+timezone = "Asia/Tehran"
+side = 0
+validity_type = 0
+order_model_type = 2
+
+[[accounts]]
+name = "A14"
+token_cache = "draft-accounts/lab/token-cache"
+
+[[groups]]
+name = "smoke-qty1"
+account = "A14"
+schedule = "group"
+fire_at = "08:45:00.000"
+
+[[groups.drafts]]
+symbol_isin = "IRO5MYKT0001"
+symbol_name = "مایکت"
+price = 255800
+quantity = 1

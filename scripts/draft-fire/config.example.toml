@@ -1,0 +1,93 @@
+# draft-fire example. Copy it, then point token_cache at a file you create.
+# Do not put a real Bearer in this file. The operator copies a fresh token JSON
+# (the same shape as a login cache: {"access_token": "..."}) into the path below.
+#
+# نمونه. حساب‌ها مال همین موتور است، نه حساب‌های صبح.
+# یک Bearer تازه را خودتان در مسیر token_cache می‌گذارید. توکن واقعی این‌جا نیست.
+
+host = "https://api-mts.orbis.easytrader.ir"
+mode = "sequential"              # sequential | batchCreate
+dry_run = true                   # live order also needs --live --confirm and DRAFT_FIRE_LAB
+confirm = false                  # ignored by the send gate
+remove_draft_after_create = true
+order_from = 34
+order_model_type = 2
+side = 0                         # 0 buy, 1 sell
+validity_type = 0
+report_dir = "reports/draft-fire"
+timezone = "Asia/Tehran"
+
+[[accounts]]
+name = "lab"
+# Placeholder. Copy a fresh Bearer JSON here. Not /root/accts.
+token_cache = "draft-accounts/lab/token-cache"
+
+# Three send styles (حالت‌ها):
+#   mode = "batchCreate" and schedule = "group"
+#       one batchCreate at the group's fire_at (مایکت at T1, کاوان at T2).
+#   mode = "sequential" and schedule = "group" or "rapid"
+#       one-by-one v2 orders at the group fire_at, spacing_ms after each response.
+#   schedule = "per_draft"
+#       each draft uses its own fire_at. spacing_ms is ignored.
+# Omit slot and the loader uses "{group}:{index}". Reordering then changes
+# identity. Set slot when the draft must keep its id across edits.
+# اسلات خالی می‌شود "{group}:{index}". جابه‌جایی ردیف‌ها شناسه را عوض می‌کند.
+
+[[groups]]
+name = "sym-rapid"
+account = "lab"
+schedule = "group"
+fire_at = "08:45:00.000"
+spacing_ms = 300
+
+[[groups.drafts]]
+symbol_isin = "IRO1TEST0001"
+symbol_name = "نماد"
+price = 1000
+quantity = 1
+
+[[groups.drafts]]
+symbol_isin = "IRO1TEST0001"
+symbol_name = "نماد"
+price = 990
+quantity = 1
+
+[[groups]]
+name = "sym-staggered"
+account = "lab"
+schedule = "per_draft"
+
+[[groups.drafts]]
+slot = "stagger-a"
+symbol_isin = "IRO1OTHR0001"
+symbol_name = "نماد۲"
+price = 5000
+quantity = 1
+fire_at = "08:45:00.200"
+
+[[groups.drafts]]
+slot = "stagger-b"
+symbol_isin = "IRO1OTHR0001"
+symbol_name = "نماد۲"
+price = 4990
+quantity = 1
+fire_at = "08:45:00.250"
+
+[[groups]]
+name = "sym-rapid-named"
+account = "lab"
+schedule = "rapid"
+fire_at = "08:45:00.400"
+spacing_ms = 50
+
+[[groups.drafts]]
+symbol_isin = "IRO1THRD0001"
+symbol_name = "نماد۳"
+price = 100
+quantity = 1
+
+# To batch two symbols, set mode = "batchCreate" and schedule = "group"
+# on each symbol group (each group has its own fire_at). Live batch in this
+# cycle is LAB-BATCH-1: exactly one group and exactly two mapped qty-1 drafts.
+# Live one-by-one is LAB-SEND-1: exactly one qty-1 draft with validityType 0
+# on a broker host. Week/month validity (5 and 6) is refused on send.

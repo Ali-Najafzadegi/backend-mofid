@@ -1,0 +1,41 @@
+[package]
+name = "sarkhati-fire-engine"
+version = "0.1.0"
+edition = "2021"
+description = "PRE_OPEN fire clock, warm HTTP/2 pool, and the barrage. --legacy-fire keeps the curl walk."
+publish = false
+license = "UNLICENSED"
+
+[lib]
+name = "sarkhati_fire_engine"
+path = "src/lib.rs"
+
+[[bin]]
+name = "sarkhati-fire-engine"
+path = "src/main.rs"
+
+[dependencies]
+base64 = "0.22"
+bytes = "1.12.1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+chrono-tz = "0.10"
+clap = { version = "4", features = ["derive"] }
+crossbeam-channel = "0.5"
+getrandom = "0.2"
+h2 = "0.4.19"
+http = "1.5.0"
+http-body-util = "0.1.5"
+httparse = "1.10.1"
+hyper = { version = "1.11.1", features = ["http1", "http2"] }
+libc = "0.2"
+rustls = { version = "0.23.45", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-native-certs = "0.8.4"
+serde_json = "1"
+sha2 = "0.10"
+socket2 = "0.6.5"
+tokio = { version = "1.53.1", features = ["rt-multi-thread", "macros", "net", "time", "io-util", "sync"] }
+tokio-rustls = { version = "0.26.5", default-features = false, features = ["ring", "tls12"] }
+
+[dev-dependencies]
+rcgen = "0.14.10"
+tempfile = "3"

@@ -1,0 +1,48 @@
+# Optional systemd unit for Cloudflare quick tunnel → local MCP :8765.
+# NOT enabled by default. Quick tunnels get a new *.trycloudflare.com URL
+# on every restart — update Claude connector after restart.
+#
+# Prerequisites: cloudflared installed; MCP running (sarkhati-logs-mcp or run-http.sh).
+#
+# Install:
+#   sudo cp tools/mcp-logs/sarkhati-logs-tunnel.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl start sarkhati-logs-tunnel.service   # do NOT enable unless intentional
+#
+# Stop:
+#   sudo systemctl stop sarkhati-logs-tunnel.service
+#
+# Prefer the script for interactive use (captures URL to .tunnel_url + .public_url):
+#   ./run-cloudflare-tunnel.sh
+#   cat .public_url
+# Optional reconnect watchdog (do not enable both systemd Restart and watchdog blindly):
+#   ./watch-cloudflare-tunnel.sh
+#
+# Logs: journalctl -u sarkhati-logs-tunnel -f
+# Script log: tools/mcp-logs/.cloudflared-tunnel.log
+
+[Unit]
+Description=sarkhati-logs Cloudflare quick tunnel (MCP HTTPS)
+After=network-online.target
+Wants=network-online.target
+# Optional: After=sarkhati-logs-mcp.service
+
+[Service]
+Type=simple
+WorkingDirectory=/root/sarkhati-final-chanse/tools/mcp-logs
+# Script background mode writes .tunnel_url; for systemd we run cloudflared
+# directly and still let an ExecStartPost helper parse the journal if needed.
+# Simpler: use the wrapper script in foreground mode.
+Environment=MCP_TUNNEL_FOREGROUND=1
+Environment=MCP_TUNNEL_PROTOCOL=http2
+Environment=MCP_TUNNEL_REGION=us
+Environment=MCP_TUNNEL_HA_CONNECTIONS=4
+Environment=MCP_TUNNEL_EDGE_IP_VERSION=4
+ExecStart=/root/sarkhati-final-chanse/tools/mcp-logs/run-cloudflare-tunnel.sh
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

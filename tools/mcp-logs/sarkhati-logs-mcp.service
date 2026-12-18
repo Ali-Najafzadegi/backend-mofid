@@ -1,0 +1,42 @@
+# Optional systemd unit for remote streamable-http MCP (sarkhati-logs).
+# NOT enabled by default — review fire window before enabling permanently.
+#
+# System unit install:
+#   sudo cp tools/mcp-logs/sarkhati-logs-mcp.service /etc/systemd/system/
+#   # edit WorkingDirectory / paths if needed
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now sarkhati-logs-mcp.service
+#
+# User unit install:
+#   mkdir -p ~/.config/systemd/user
+#   cp tools/mcp-logs/sarkhati-logs-mcp.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now sarkhati-logs-mcp.service
+#
+# Stop / disable:
+#   sudo systemctl disable --now sarkhati-logs-mcp.service
+#
+# Logs: journalctl -u sarkhati-logs-mcp -f
+
+[Unit]
+Description=sarkhati-logs MCP (streamable-http)
+After=network.target
+# Prefer not to compete with the morning fire window; start after gate if unsure.
+
+[Service]
+Type=simple
+WorkingDirectory=/root/sarkhati-final-chanse/tools/mcp-logs
+Environment=FIRE_ROOT=/root/sarkhati-final-chanse
+Environment=MCP_HOST=127.0.0.1
+Environment=MCP_PORT=8765
+Environment=MCP_TRANSPORT=streamable-http
+# Token is loaded by run-http.sh from tools/mcp-logs/.mcp_token
+ExecStart=/root/sarkhati-final-chanse/tools/mcp-logs/run-http.sh
+Restart=on-failure
+RestartSec=5
+# Hardening (read-only tools; no broker)
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
